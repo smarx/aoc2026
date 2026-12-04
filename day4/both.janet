@@ -1,11 +1,11 @@
-(defn take-every [start n seq]
-  (map seq (range start (length seq) n)))
+(defn take-every [start n s]
+  (map s (range start (length s) n)))
 
 (defn works? [barcode len]
   (all |(= ;(filter |(not= $ (chr "?")) (take-every $ len barcode))) (range 0 len)))
 
 (defn shortest [barcode]
-  (some |(and (works? barcode $) $) (range 1 (+ 1 (length barcode)))))
+  (find |(works? barcode $) (range 1 (+ 1 (length barcode)))))
 
 (defn main [&]
   (def input (string/trim (file/read stdin :all)))
