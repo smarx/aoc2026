@@ -23,12 +23,12 @@
     :bksp (* "bksp" (constant ,bksp))
     :instruction (+ :replace :append :mul :div :oct :bksp)
     :button (* "[" :instruction "]")
-    :main (split " " (some :button))
+    :main (* :button (any (* " " :button)) -1)
    })
 
 (defn main [&]
   (def input (string/trim (file/read stdin :all)))
-  (def buttons (peg/match buttons-grammar input))
+  (def buttons (assert (peg/match buttons-grammar input) "parse failed"))
 
   (def found @{})
   (each a buttons
