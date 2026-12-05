@@ -14,8 +14,7 @@
   (scan-number (string/format "%o" n)))
 
 (def buttons-grammar
-  ~{
-    :append (/ (number :d) ,(fn [d] (partial append d)))
+  ~{:append (/ (number :d) ,(fn [d] (partial append d)))
     :mul (/ (* "*" (number :d)) ,(fn [d] (partial * d)))
     :div (/ (* "/" (number :d)) ,(fn [d] (partial divide d)))
     :replace (/ (* (number :d) "->" (number :d)) ,(fn [from to] (partial replace from to)))
@@ -23,8 +22,7 @@
     :bksp (* "bksp" (constant ,bksp))
     :instruction (+ :replace :append :mul :div :oct :bksp)
     :button (* "[" :instruction "]")
-    :main (* :button (any (* " " :button)) -1)
-   })
+    :main (* :button (any (* " " :button)) -1)})
 
 (defn main [&]
   (def input (string/trim (file/read stdin :all)))

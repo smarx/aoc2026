@@ -4,3 +4,4 @@
 .envrc
 nix
 **/build
+jpm_tree
