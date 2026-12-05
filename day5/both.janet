@@ -38,15 +38,15 @@
   (print "Part 1: " (sum (keys found)))
 
   (table/clear found)
-  (var open @{0 true})
+  (def open @{0 true})
   (while (not (empty? open))
-    (def new-open @{})
-    (loop [v :keys open
+    (def todo (keys open))
+    (table/clear open)
+    (loop [v :in todo
            b :in buttons]
       (def new (b v))
       (if (and (< new 10000) (not (found new)))
         (do
           (set (found new) true)
-          (set (new-open new) true))))
-    (set open new-open))
+          (set (open new) true)))))
   (print "Part 2: " (sum (keys found))))
