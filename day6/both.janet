@@ -11,7 +11,7 @@
       (put-in nodes [other id] true)))
 
   (def dim (math/sqrt (length nodes)))
-  (def grid @[])
+  (def grid (seq [_ :range [0 dim]] @[]))
 
   (def pos @{})
   (for y 0 dim
