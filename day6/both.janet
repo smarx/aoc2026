@@ -4,19 +4,17 @@
                (file/read stdin :all)
                string/trim
                (string/split "\n"))
-    (def [id others]
-      (peg/match
-        ~(* (number :d+) "-" (group (* (number :d+) (any (* "," (number :d+))))))
-        line))
+    (def [id & others]
+      (peg/match ~(some (+ (number :d+) 1)) line))
     (each other others
-      (update nodes id |(put (or $ @{}) other true))
-      (update nodes other |(put (or $ @{}) id true))))
+      (put-in nodes [id other] true)
+      (put-in nodes [other id] true)))
+
   (def dim (math/sqrt (length nodes)))
   (def grid @[])
 
-  (def used @{})
+  (def pos @{})
   (for y 0 dim
-    (array/push grid @[])
     (for x 0 dim
       (def neighbors (filter identity [(get-in grid [(- y 1) x])
                                        (get-in grid [y (- x 1)])]))
@@ -25,34 +23,27 @@
 
       (def candidates (if (empty? neighbors)
                         (keys nodes)
-                        (distinct (array/concat @[] ;(map |(keys (nodes $)) neighbors)))))
+                        (filter (fn [c] (all |(get-in nodes [$ c]) neighbors))
+                                (keys (nodes (first neighbors))))))
 
-      (def n (find |(and (not (used $)) (<= (length (nodes $)) max-degree)) candidates))
+      (def n (find |(and (not (pos $)) (<= (length (nodes $)) max-degree)) candidates))
       (put-in grid [y x] n)
-      (put used n true)))
-
-  (defn find-id [id]
-    (first (seq [x :range [0 dim]
-                 y :range [0 dim]
-                 :when (= (get-in grid [y x]) id)] [x y])))
+      (put pos n [x y])))
 
   (print "Part 1: " (get-in grid [(div dim 2) (div dim 2)]))
 
   (defn swap [[x y]] [y x])
-  (defn invert-x [[x y]] [(- dim x) y])
-  (defn invert-y [[x y]] [x (- dim y)])
+  (defn invert-x [[x y]] [(- dim 1 x) y])
+  (defn invert-y [[x y]] [x (- dim 1 y)])
 
-  (var coords (map find-id [1 2 3 2026]))
+  (defn orient [pts]
+    (as-> pts p
+          (if (not= 18 (math/abs (- ((p 0) 0) ((p 1) 0)))) (map swap p) p)
+          (if (< ((p 0) 0) ((p 1) 0)) (map invert-x p) p)
+          (if (> ((p 0) 1) ((p 1) 1)) (map invert-y p) p)))
 
-  (when (not= (math/abs (- (get-in coords [0 0]) (get-in coords [1 0]))) 18)
-    (set coords (map swap coords)))
+  (def [a _ target] (orient (map pos [1 2 2026])))
 
-  (when (< (get-in coords [0 0]) (get-in coords [1 0]))
-    (set coords (map invert-x coords)))
-
-  (when (> (get-in coords [0 1]) (get-in coords [1 1]))
-    (set coords (map invert-y coords)))
-
-  (let [dx (- 47 (get-in coords [0 0]))
-        dy (- 30 (get-in coords [0 1]))]
-    (print "Part 2: " (+ dx (get-in coords [3 0])) "," (+ dy (get-in coords [3 1])))))
+  (let [dx (- 47 (a 0))
+        dy (- 30 (a 1))]
+    (print "Part 2: " (+ dx (target 0)) "," (+ dy (target 1)))))
